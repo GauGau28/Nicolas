@@ -309,6 +309,11 @@
       </div>
       <p class="status" id="setMsg"></p>
     </div>
+    <div class="setBlock" id="codeBlock">
+      <b>🔑 Changer le code parents</b>
+      <small id="codeInfo">Il faut d'abord dessiner l'ancien code.</small>
+      <button class="btn gold" id="codeChange">Changer le code</button>
+    </div>
     <div class="setBlock hidden" id="kidsBlock">
       <b>👨‍👧 Ajouter un enfant</b>
       <small>Tu verras sa liste et tu pourras cocher « Acheté ». Lui ne voit pas ta liste et ne sait pas que tu l'as ajouté.</small>
@@ -340,12 +345,13 @@
 <div class="veil" id="lockVeil">
   <div class="sheet lockSheet" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
     <h2 id="lockTitle">🔒 Code parents</h2>
-    <p class="tip">Dessine le code avec ton doigt</p>
+    <p class="tip" id="lockTip">Dessine le code avec ton doigt</p>
     <div class="padWrap" id="pad"><svg viewBox="0 0 300 300" id="padSvg"></svg></div>
     <p class="lockMsg" id="lockMsg"></p>
     <div class="sheetBtns">
       <button class="btn ghost" id="lockCancel">Annuler</button>
       <button class="btn gold" id="lockClear">Effacer</button>
+      <button class="btn hidden" id="lockOk">Valider</button>
     </div>
   </div>
 </div>
@@ -878,11 +884,42 @@ Réponds uniquement avec un objet JSON, par exemple :
     else openLock();
   });
   /* ---------------- code parents (schéma) ---------------- */
-  const CODE_H = 155448612;
+  // Code par défaut (la croix). Chaque compte peut ensuite avoir son propre code, changé dans les paramètres.
+  const CODE_H = 155448612, CODE_N = 2;
   const hashCode = (str) => { let x = 5381; for (const c of str) x = (((x * 33) >>> 0) ^ c.charCodeAt(0)) >>> 0; return x; };
+  function curCode(){
+    if (mode === "sb" && sbSession){
+      const m = (sbSession.user && sbSession.user.user_metadata) || {};
+      if (m.pcode && typeof m.pcode.h === "number") return m.pcode;
+    } else {
+      const c = LS.get("sn-pcode", null);
+      if (c && typeof c.h === "number") return c;
+    }
+    return {h: CODE_H, n: CODE_N};
+  }
+  async function saveCode(c){
+    if (mode === "sb" && sbSession){
+      const {data, error} = await sbc.auth.updateUser({data: {pcode: c}});
+      if (error) throw error;
+      if (data && data.user) sbSession.user = data.user;
+    } else LS.set("sn-pcode", c);
+  }
   const DOTS = [1,2,3,4,5,6,7,8,9].map(i => ({i, x: 50 + ((i - 1) % 3) * 100, y: 50 + Math.floor((i - 1) / 3) * 100}));
   let strokes = [], curStroke = null, finger = null, padBusy = false;
-  function openLock(){ resetPad(); $("lockMsg").textContent = ""; openVeil("lockVeil"); }
+  let lockStep = "unlock", newCode = null; // unlock | old | new | confirm
+  const STEPS = {
+    unlock:  ["🔒 Code parents", "Dessine le code avec ton doigt"],
+    old:     ["🔑 Ancien code", "Dessine d'abord l'ancien code"],
+    new:     ["✏️ Nouveau code", "Dessine le nouveau code (1 à 3 traits), puis appuie sur Valider"],
+    confirm: ["✏️ Encore une fois", "Redessine le nouveau code pour vérifier"]
+  };
+  function setStep(s){
+    lockStep = s;
+    $("lockTitle").textContent = STEPS[s][0];
+    $("lockTip").textContent = STEPS[s][1];
+    $("lockOk").classList.toggle("hidden", s !== "new");
+  }
+  function openLock(step = "unlock"){ newCode = null; setStep(step); resetPad(); $("lockMsg").textContent = ""; openVeil("lockVeil"); }
   function resetPad(){ strokes = []; curStroke = null; finger = null; padBusy = false; $("pad").classList.remove("bad","ok"); drawPad(); }
   function padPoint(e){
     const r = $("pad").getBoundingClientRect();
@@ -908,6 +945,7 @@ Réponds uniquement avec un objet JSON, par exemple :
   }
   $("pad").addEventListener("pointerdown", e => {
     if (padBusy) return;
+    if (lockStep === "new" && strokes.length >= 3){ $("lockMsg").textContent = "Maximum 3 traits : appuie sur Valider ou Effacer"; return; }
     const pt = padPoint(e), d = dotNear(pt); if (!d) return;
     e.preventDefault();
     try{ $("pad").setPointerCapture(e.pointerId); }catch{}
@@ -926,26 +964,61 @@ Réponds uniquement avec un objet JSON, par exemple :
     }
     drawPad();
   });
-  const endStroke = () => {
+  // true = bon code, false = mauvais code, null = pas encore fini
+  function matches(code){
+    if (hashCode(strokes.join("-")) === code.h) return true;
+    return strokes.length >= (code.n || CODE_N) ? false : null;
+  }
+  function padOk(msg, then){ padBusy = true; $("pad").classList.add("ok"); $("lockMsg").textContent = msg; setTimeout(then, 450); }
+  function padBad(msg){ padBusy = true; $("pad").classList.add("bad"); $("lockMsg").textContent = msg; setTimeout(resetPad, 800); }
+  const endStroke = async () => {
     if (!curStroke) return;
     if (curStroke.length >= 2) strokes.push(curStroke.join(""));
     curStroke = null; finger = null; drawPad();
-    if (!strokes.length) return;
-    if (hashCode(strokes.join("-")) === CODE_H){
-      padBusy = true; $("pad").classList.add("ok"); $("lockMsg").textContent = "✅ Code correct";
-      setTimeout(() => {
-        closeVeil("lockVeil"); parentMode = true; render();
-        toast("Mode parents activé : tu vois ce qui est déjà acheté");
-      }, 450);
-    } else if (strokes.length >= 2){
-      padBusy = true; $("pad").classList.add("bad"); $("lockMsg").textContent = "❌ Code incorrect";
-      setTimeout(resetPad, 800);
+    if (!strokes.length || lockStep === "new") return;
+    if (lockStep === "unlock" || lockStep === "old"){
+      const r = matches(curCode());
+      if (r === true){
+        if (lockStep === "unlock") padOk("✅ Code correct", () => {
+          closeVeil("lockVeil"); parentMode = true; render();
+          toast("Mode parents activé : tu vois ce qui est déjà acheté");
+        });
+        else padOk("✅ Ancien code correct", () => { setStep("new"); resetPad(); $("lockMsg").textContent = ""; });
+      } else if (r === false) padBad("❌ Code incorrect");
+    } else if (lockStep === "confirm"){
+      const r = matches(newCode);
+      if (r === true){
+        padBusy = true; $("pad").classList.add("ok"); $("lockMsg").textContent = "Enregistrement…";
+        try{
+          await saveCode(newCode);
+          $("lockMsg").textContent = "✅ Nouveau code enregistré";
+          setTimeout(() => { closeVeil("lockVeil"); setStep("unlock"); toast("Le code parents est changé 🔑"); }, 600);
+        }catch(err){
+          $("pad").classList.remove("ok"); padBusy = false;
+          $("lockMsg").textContent = "❌ Pas enregistré : " + (typeof sbErrText === "function" ? sbErrText(err) : "réessaie");
+        }
+      } else if (r === false) padBad("❌ Pas le même dessin, recommence");
     }
   };
   $("pad").addEventListener("pointerup", endStroke);
   $("pad").addEventListener("pointercancel", endStroke);
+  $("lockOk").onclick = () => {
+    if (padBusy) return;
+    if (!strokes.length){ $("lockMsg").textContent = "Dessine d'abord le nouveau code"; return; }
+    if (strokes.join("").length < 4){ $("lockMsg").textContent = "Trop court : relie au moins 4 points"; return; }
+    const c = {h: hashCode(strokes.join("-")), n: strokes.length};
+    if (c.h === curCode().h){ $("lockMsg").textContent = "C'est le même que l'ancien code 🙂"; return; }
+    newCode = c; setStep("confirm"); resetPad(); $("lockMsg").textContent = "";
+  };
   $("lockClear").onclick = () => { resetPad(); $("lockMsg").textContent = ""; };
-  $("lockCancel").onclick = () => closeVeil("lockVeil");
+  $("lockCancel").onclick = () => { closeVeil("lockVeil"); setStep("unlock"); };
+  $("codeChange").onclick = () => { closeVeil("setVeil"); openLock("old"); };
+  $("setBtn").addEventListener("click", () => {
+    const logged = mode === "sb" && sbSession;
+    $("codeBlock").classList.toggle("hidden", mode === "sb" && !sbSession);
+    $("codeInfo").textContent = (logged ? `Le code est propre au compte de ${pseudoOf(me)} : les autres comptes gardent le leur. ` : "Le code est enregistré sur cet appareil. ")
+      + "Il faut d'abord dessiner l'ancien code.";
+  });
 
   /* ---------------- modals ---------------- */
   function openVeil(id){ $(id).classList.add("open"); }
