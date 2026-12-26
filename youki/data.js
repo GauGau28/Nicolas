@@ -1,7 +1,7 @@
 /* CONTENU DE YOUKI ACADEMY
    Pour ajouter un exercice : ajouter une ligne dans le monde voulu.
    Mots remplacés selon le chien actif : {n} prénom, {e} accord féminin,
-   {il}/{Il} pronom, {la} pronom complément. */
+   {il}/{Il} pronom, {la} pronom complément, {lui} après « vers » ou « pour », {soi} tout seul. */
 
 const ex = (id, name, icon, diff, min, goal, steps, tips, kind) => ({ id, name, icon, diff, min, goal, steps, tips, kind });
 
@@ -102,7 +102,7 @@ const WORLDS = [
       ['Allez dans un endroit clôturé ou attachez une longe de 5 à 10 m au harnais.', 'Laissez {n} explorer, puis appelez-{la} quand {il} n’est pas trop occupé{e}.', 'Reculez de quelques pas en l’encourageant.', 'Grande fête à l’arrivée, puis renvoyez-{la} explorer.'],
       ['Beaucoup de shibas ont un fort instinct de chasse : ne détachez pas {n} dans un lieu ouvert.', 'La longe s’attache au harnais, jamais au collier.'], 'Balade')
   ] },
-  { id: 'w4', name: 'La sociabilité', icon: 'people', color: '#c25f2a', text: 'Rencontrer le monde à son rythme.', ex: [
+  { id: 'w4', name: 'La sociabilité', icon: 'people', color: '#b3521f', text: 'Rencontrer le monde à son rythme.', ex: [
     ex('bruits', 'Les bruits du quotidien', 'sound', 1, 3, '{n} reste détendu{e} quand un bruit survient.',
       ['Choisissez un bruit : sonnette, aspirateur, casserole.', 'Faites-le jouer très bas, loin de {n}.', 'À chaque bruit, une friandise tombe du ciel.', 'Montez à peine le volume si {il} reste détendu{e}.'],
       ['Oreilles en arrière, bâillements ou léchage de truffe : baissez le son.', 'Mieux vaut cinq petites séances qu’une grande.'], 'Social'),
@@ -200,13 +200,13 @@ const WORLDS = [
   ] },
   { id: 'w8', name: 'Les petits génies', icon: 'bulb', color: '#e07b34', text: 'Réfléchir et résoudre des énigmes.', ex: [
     ex('derouler', 'Le tapis roulé', 'spin', 1, 3, '{n} déroule un tapis avec sa truffe.',
-      ['Posez une friandise au bord d’un petit tapis et faites un tour.', '{n} pousse et découvre la friandise.', 'Roulez de plus en plus, avec une friandise à chaque tour.', 'Finissez avec une seule récompense, tout au bout.'],
+      ['Posez une friandise au bord d’un petit tapis, puis roulez-le d’un tour.', '{n} pousse et découvre la friandise.', 'Roulez de plus en plus, avec une friandise à chaque tour.', 'Finissez avec une seule récompense, tout au bout.'],
       ['Un tapis de yoga coupé en deux est idéal.'], 'Réflexion'),
     ex('deuxjouets', 'Lequel préfères-tu ?', 'people', 1, 2, '{n} fait un vrai choix entre deux propositions.',
       ['Tenez un jouet dans chaque main, à la même distance.', 'Demandez « Lequel ? » et attendez.', '{n} avance vers l’un : c’est celui-là, on joue avec !', 'Proposez ensuite deux chemins ou deux coussins.'],
       ['Ici, il n’y a aucune mauvaise réponse.'], 'Réflexion'),
     ex('muffin', 'Le moule à muffins', 'bowl', 2, 4, '{n} soulève les balles pour trouver les friandises.',
-      ['Mettez une friandise dans chaque trou d’un moule à muffins.', 'Couvrez-en deux avec des balles de tennis.', 'Couvrez-les toutes une fois le principe compris.', 'Laissez la moitié des trous vides pour corser le jeu.'],
+      ['Mettez une friandise dans chaque trou d’un moule à muffins.', 'Couvrez-en deux avec des balles de tennis.', 'Couvrez-les tous une fois le principe compris.', 'Laissez la moitié des trous vides pour corser le jeu.'],
       ['Reprenez les balles à la fin, certaines s’effilochent.'], 'Réflexion'),
     ex('detour', 'Le détour malin', 'map', 2, 4, '{n} s’éloigne du but pour mieux l’atteindre.',
       ['Placez une chaise couchée ou une petite barrière entre {n} et un jouet visible.', 'Attendez sans aider : {il} doit trouver le passage.', 'Faites la fête quand {il} contourne l’obstacle.', 'Changez le côté ouvert.'],
