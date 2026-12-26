@@ -35,3 +35,6 @@ create policy "youki_documents_perso" on public.youki_documents for all to authe
 drop policy if exists "youki_seances_perso" on public.youki_seances;
 create policy "youki_seances_perso" on public.youki_seances for all to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- Note de la séance sur 10
+alter table public.youki_seances add column if not exists sur10 smallint check (sur10 between 1 and 10);
