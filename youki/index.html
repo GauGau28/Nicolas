@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Youki Academy</title>
-<meta name="claude:search" content="Application-jeu d’éducation canine positive en français, avec un shiba blanc comme personnage principal. On y valide des missions quotidiennes, on suit des exercices pas à pas sur une carte de six mondes, on tient un journal de bien-être, on gagne des étoiles, des trophées et des accessoires. Style jeu mobile illustré, crème, orange, blanc et marron. Aussi : suivi de dressage, dog training game, carnet de chien.">
+<meta name="claude:search" content="Application-jeu d’éducation canine positive en français, avec un shiba blanc comme personnage principal. On y valide des missions quotidiennes, on suit des exercices pas à pas parmi 100 exercices répartis sur une carte de dix mondes, on tient un journal de bien-être, on gagne des étoiles, des trophées et des accessoires. Style jeu mobile illustré, crème, orange, blanc et marron. Aussi : suivi de dressage, dog training game, carnet de chien.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f58a2e">
 <meta name="mobile-web-app-capable" content="yes">
@@ -66,13 +66,13 @@ dialog::backdrop{background:rgba(67,35,15,.6)}
 .ser{display:flex;justify-content:space-between;gap:4px;text-align:center}.ser div{flex:1;font-size:13px;font-weight:800;display:grid;justify-items:center;align-content:start}
 @media(min-width:860px){.home{grid-template-columns:minmax(0,1.300fr) minmax(0,1fr);align-items:start}}
 /* carte */
-.worlds{display:grid;gap:22px;margin-top:18px}.world{border-radius:30px;overflow:hidden;color:#fff;position:relative}.world.lt{color:#381a08}.world>div:first-child{padding:20px 20px 8px;position:relative}
+.worlds{display:grid;gap:22px;margin-top:18px}.world{border-radius:30px;overflow:hidden;color:#fff;position:relative}.world.lt{color:#381a08}.wh{width:100%;text-align:left;padding:20px 20px 14px}.path[hidden]{display:none}.kd{background:var(--br);color:#fff3de}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px}summary::after{content:'';width:9px;height:9px;border:solid var(--or2);border-width:0 3px 3px 0;transform:rotate(45deg);flex:none}[open]>summary::after{transform:rotate(-135deg)}summary h3{flex:1}
 .path{position:relative;height:590px}.path>svg{position:absolute;inset:0;width:100%;height:100%}
 .nd{position:absolute;width:150px;transform:translate(-50%,0);display:grid;justify-items:center;gap:5px;font-weight:800;font-size:14px;line-height:1.200;color:inherit;text-align:center}
 .nd>span{background:var(--w);border-radius:10px;padding:2px 8px}
 .nd b{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;padding:6px;transition:transform .15s}.nd b>span{width:100%;height:100%;border-radius:50%;background:#fffdf9;color:#c9591a;display:grid;place-items:center}.nd:active b{transform:scale(.92)}.nd.lk b>span{background:#ecd6b7;color:#8d6a48}.nd.cur b{animation:pl 1.600s infinite}.nd.ms b>span{background:var(--gold);color:#5a321b}
 @keyframes pl{50%{transform:scale(1.090)}}
-@media(min-width:860px){.worlds{grid-template-columns:1fr 1fr}}
+@media(min-width:860px){.worlds{grid-template-columns:1fr 1fr;align-items:start}}
 /* journal */
 .fac{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:10px}.fac button{height:54px;border-radius:17px;background:#fbead0;color:#a5743f;display:grid;place-items:center}.fac button[aria-pressed=true]{background:var(--or);color:#381a08;box-shadow:0 4px 0 var(--or2);animation:pop .3s}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips button{min-height:44px;padding:6px 15px;border-radius:22px;background:#fbead0;font-weight:800}.chips button[aria-pressed=true]{background:var(--br);color:#fff3de}.chips.u button[aria-pressed=true]{background:#8f2f14}
